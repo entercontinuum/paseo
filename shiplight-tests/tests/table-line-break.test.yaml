@@ -1,0 +1,7 @@
+name: Keep a table whole when a cell has a line break
+goal: Text after an encoded line break stays in its own table cell
+steps:
+  - template: open-agent
+    with: { agent: Table agent }
+  - check visible: Deploy
+  - check visible: passed in 2 minutes

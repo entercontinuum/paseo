@@ -8,6 +8,16 @@ const say = (sessionId, text) => update(sessionId, { sessionUpdate: 'agent_messa
 const held = new Map();
 let sessions = 0;
 
+const folders = new Map();
+const replies = [
+  [/share the score/, () => 'The best run reached $0.931$ on the test set.'],
+  [/show the table/, () => '| Step | Result |\n|---|---|\n| Build | passed&#10;in 2 minutes |\n| Deploy | skipped |'],
+  [/link the notes/, (cwd) => `[Release notes](<${cwd}/release notes.md>)`],
+  [/show the equation/, () => 'Total cost:\n\n$$\ntotal\n=\nprice + tax\n$$'],
+  [/list the files/, () => 'README.md is the only file.'],
+];
+const replyTo = (text, cwd) => (replies.find(([pattern]) => pattern.test(text))?.[1] ?? (() => 'Hello from the scripted agent.'))(cwd);
+
 const textOf = (prompt) => (prompt ?? []).map((part) => part.text ?? '').join('\n');
 
 createInterface({ input: process.stdin }).on('line', (line) => {
@@ -20,6 +30,7 @@ createInterface({ input: process.stdin }).on('line', (line) => {
   }
   if (method === 'session/new' || method === 'session/load') {
     const sessionId = params.sessionId ?? `fake-${process.pid}-${++sessions}`;
+    folders.set(sessionId, params.cwd);
     return send({ id, result: { sessionId, modes: { currentModeId: 'default', availableModes: [{ id: 'default', name: 'Default' }] } } });
   }
   if (method === 'session/prompt') {
@@ -33,7 +44,7 @@ createInterface({ input: process.stdin }).on('line', (line) => {
       held.set(params.sessionId, id);
       return;
     }
-    say(params.sessionId, /list the files/.test(text) ? 'README.md is the only file.' : 'Hello from the scripted agent.');
+    say(params.sessionId, replyTo(text, folders.get(params.sessionId)));
     return send({ id, result: { stopReason: 'end_turn' } });
   }
   if (method === 'session/cancel') {

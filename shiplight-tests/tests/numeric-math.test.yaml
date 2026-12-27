@@ -1,0 +1,6 @@
+name: Show a number written as math
+goal: A number between dollar signs is shown as a formula, without the dollar signs
+steps:
+  - template: open-agent
+    with: { agent: Score agent }
+  - check visible: "0.931"

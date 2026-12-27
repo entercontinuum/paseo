@@ -1,0 +1,4 @@
+steps:
+  - check: The equation is shown as one formula
+    js: "await expect(page.locator('.katex-html')).toHaveCount(1)"
+    model_fallback: false

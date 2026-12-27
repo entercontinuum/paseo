@@ -1,0 +1,7 @@
+name: Open a linked file with a space in its name
+goal: Clicking a link in a reply opens the file, even when its name has a space
+steps:
+  - template: open-agent
+    with: { agent: Link agent }
+  - click: Release notes
+  - check visible: What changed
