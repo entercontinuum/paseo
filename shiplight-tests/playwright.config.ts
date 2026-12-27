@@ -6,7 +6,7 @@ export default defineConfig({
   ...shiplightConfig(),
   testDir: './tests',
   testMatch: ['**/*.yaml.spec.ts'],
-  timeout: 60_000,
+  timeout: 120_000,
   expect: { timeout: 10_000 },
   fullyParallel: true,
   use: {

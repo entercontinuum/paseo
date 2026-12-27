@@ -1,0 +1,8 @@
+name: Open a file named in Korean text
+goal: A file name followed directly by a Korean particle is still a working link
+steps:
+  - template: open-agent
+    with: { agent: Korean agent }
+  - click: docs/요약.md
+  - check visible: 작업 요약
+  - check: The file has its own tab

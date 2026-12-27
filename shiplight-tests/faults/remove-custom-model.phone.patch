@@ -1,0 +1,12 @@
+diff --git a/packages/app/src/provider-settings/internal/provider-models.tsx b/packages/app/src/provider-settings/internal/provider-models.tsx
+--- a/packages/app/src/provider-settings/internal/provider-models.tsx
++++ b/packages/app/src/provider-settings/internal/provider-models.tsx
+@@ -397,7 +397,7 @@
+ 
+   return (
+     <View style={[styles.modelRow, !first && settingsStyles.rowBorder]}>
+-      <Text style={[styles.modelTitle, styles.customModelText]} numberOfLines={1}>
++      <Text style={[styles.modelTitle, !compact && styles.customModelText]} numberOfLines={1}>
+         {model.label}
+       </Text>
+       <Text

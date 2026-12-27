@@ -1,0 +1,263 @@
+name: Converted tests
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/converted-tests.yml"
+      - "shiplight-tests/**"
+  workflow_dispatch:
+
+concurrency:
+  group: converted-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  ONNXRUNTIME_NODE_INSTALL: skip
+  NPM_CONFIG_AUDIT: "false"
+  NPM_CONFIG_FUND: "false"
+  DO_NOT_TRACK: "1"
+  NO_COLOR: "1"
+  E2E_WEB_DIST_DIR: packages/app/dist
+  E2E_WORKERS: "1"
+
+jobs:
+  compare:
+    name: "${{ matrix.test }} (${{ matrix.code }}${{ matrix.fault && format(': {0}', matrix.fault) }})"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - test: all ten
+            code: working
+            yaml: >-
+              korean-file-link markdown-relative-link markdown-folder-links archive-last-workspace
+              branch-picker-escape naming-instructions no-commits-ahead changed-file-statuses
+              find-in-chat remove-custom-model
+            spec: >-
+              assistant-file-links markdown-relative-links folder-links empty-project-persists
+              new-workspace metadata-generation-settings commit-diff-panel changes-pane
+              chat-find custom-model-removal
+            title: >-
+              opens a file followed by a Korean particle in assistant prose|Markdown
+              preview resolves a relative link from the document directory|Markdown
+              preview folder links reveal Files and file links still open a file|archiving
+              the only workspace keeps the project row with creation still reachable|branch
+              picker closes on Escape without selecting an option|saves and clears
+              host-wide metadata instructions without overwriting providers|commit history
+              explains when the workspace has no commits ahead of its base|changes tree
+              shows file statuses for modified, deleted, and new files|counts and steps
+              through every match in the chat, not just the selected message|removes a long
+              custom model at
+          - test: korean-file-link
+            code: broken
+            spec: assistant-file-links
+            title: opens a file followed by a Korean particle in assistant prose
+            original_symptom: "name: 'docs/요약.md'"
+            yaml_symptom: "label \"docs/요약.md\""
+          - test: markdown-relative-link
+            code: broken
+            spec: markdown-relative-links
+            title: Markdown preview resolves a relative link from the document directory
+            original_symptom: "getByText('Nested details destination'"
+            yaml_symptom: "label \"Nested details\""
+          - test: markdown-folder-links
+            code: broken
+            spec: folder-links
+            title: Markdown preview folder links reveal Files and file links still open a file
+            original_symptom: "getByTestId('file-explorer-tree-scroll')"
+            yaml_symptom: "getByText('setup.md'"
+          - test: archive-last-workspace
+            code: broken
+            spec: empty-project-persists
+            title: archiving the only workspace keeps the project row with creation still reachable
+            original_symptom: "getByTestId('sidebar-project-row-"
+            yaml_symptom: "filter({ hasText: 'last-app' })"
+          - test: branch-picker-escape
+            code: broken
+            spec: new-workspace
+            title: branch picker closes on Escape without selecting an option
+            original_symptom: "getByTestId('combobox-desktop-container')"
+            yaml_symptom: "Pull\\\\s+requests"
+          - test: naming-instructions
+            code: broken
+            spec: metadata-generation-settings
+            title: saves and clears host-wide metadata instructions without overwriting providers
+            original_symptom: "\"instructions\": \"Write in Simplified Chinese."
+            yaml_symptom: "Write\\\\s+in\\\\s+Simplified"
+          - test: no-commits-ahead
+            code: broken
+            spec: commit-diff-panel
+            title: commit history explains when the workspace has no commits ahead of its base
+            original_symptom: "getByTestId('commits-section-no-workspace-commits')"
+            yaml_symptom: "label \"No commits ahead of main yet\""
+          - test: changed-file-statuses
+            code: broken
+            spec: changes-pane
+            title: changes tree shows file statuses for modified, deleted, and new files
+            original_symptom: "name: 'Deleted'"
+            yaml_symptom: "name: 'Deleted'"
+          - test: find-in-chat
+            code: broken
+            spec: chat-find
+            title: counts and steps through every match in the chat, not just the selected message
+            original_symptom: "Received: \"2 of 3\""
+            yaml_symptom: "label \"1 of 3\""
+          - test: remove-custom-model
+            code: broken
+            spec: custom-model-removal
+            title: removes a long custom model at 1200px
+            original_symptom: "name: 'Remove custom-short'"
+            yaml_symptom: "name: 'Remove custom-short'"
+          - test: find-in-chat
+            fault: no-highlight
+            code: broken
+            spec: chat-find
+            title: counts and steps through every match in the chat, not just the selected message
+            original_symptom: "deep equality"
+            yaml_symptom: "\"onScreen\": false"
+          - test: find-in-chat
+            fault: wrong-message
+            code: broken
+            spec: chat-find
+            title: counts and steps through every match in the chat, not just the selected message
+            original_symptom: "Received: \"user-message\""
+            yaml_symptom: "\"message\": \"user-message\""
+          - test: naming-instructions
+            fault: loses-model
+            code: broken
+            spec: metadata-generation-settings
+            title: saves and clears host-wide metadata instructions without overwriting providers
+            original_symptom: "\"providers\": Array []"
+            yaml_symptom: "name: 'Select model (default)'"
+          - test: naming-instructions
+            fault: phone
+            code: broken
+            spec: metadata-generation-settings
+            title: saves and clears host-wide metadata instructions without overwriting providers
+            original_symptom: "getByTestId('metadata-generation-instructions-row')"
+            yaml_symptom: "Instructions, Write in Simplified Chinese."
+          - test: remove-custom-model
+            fault: phone
+            code: broken
+            spec: custom-model-removal
+            title: removes a long custom model at 390px
+            original_symptom: "toBeInViewport() failed"
+            yaml_symptom: "toBeInViewport() failed"
+          - test: archive-last-workspace
+            fault: deletes-folder
+            code: broken
+            spec: empty-project-persists
+            title: archiving the only workspace keeps the project row with creation still reachable
+            original_symptom: "Received: false"
+            yaml_symptom: "Hello from the scripted agent."
+          - test: archive-last-workspace
+            fault: no-button
+            code: broken
+            spec: empty-project-persists
+            title: archiving the only workspace keeps the project row with creation still reachable
+            original_symptom: "getByTestId('sidebar-global-new-workspace')"
+            yaml_symptom: "getByTestId('sidebar-global-new-workspace')"
+          - test: changed-file-statuses
+            fault: swapped
+            code: broken
+            spec: changes-pane
+            title: changes tree shows file statuses for modified, deleted, and new files
+            original_symptom: "name: 'Deleted'"
+            yaml_symptom: "name: 'Deleted'"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: Break the feature
+        if: ${{ matrix.code == 'broken' }}
+        env:
+          FAULT: ${{ matrix.test }}${{ matrix.fault && format('.{0}', matrix.fault) }}
+        run: |
+          git apply "shiplight-tests/faults/$FAULT.patch"
+          git diff
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            shiplight-tests/package-lock.json
+
+      - name: Build Paseo
+        run: |
+          node scripts/npm-retry.mjs ci
+          npm run build:server
+          npm run build:daemon-web-ui
+
+      - name: Install the browsers
+        run: |
+          npx playwright install --with-deps chromium
+          cd shiplight-tests
+          npm ci
+          npx playwright install chromium
+
+      - name: Install the Claude command that Paseo's custom model test looks for
+        run: node scripts/npm-retry.mjs install -g @anthropic-ai/claude-code
+
+      - name: Run Paseo's own test
+        env:
+          CODE: ${{ matrix.code }}
+          SPEC: ${{ matrix.spec }}
+          SYMPTOM: ${{ matrix.original_symptom }}
+          TITLE: ${{ matrix.title }}
+        run: |
+          files=()
+          for name in $SPEC; do files+=("e2e/browser/$name.spec.ts"); done
+          status=0
+          npm run test:e2e --workspace=@getpaseo/app -- "${files[@]}" -g "$TITLE" --retries=0 --reporter=list > original.log 2>&1 || status=$?
+          sed -i 's/\x1b\[[0-9;]*m//g' original.log
+          cat original.log
+          if [ "$CODE" = working ]; then
+            grep -E '^ +11 passed' original.log
+            exit "$status"
+          fi
+          test "$status" -ne 0
+          grep -E '^ +1 failed' original.log
+          grep -E 'Error:|Locator:|Received|^ +\+ ' original.log | grep -F -- "$SYMPTOM"
+
+      - name: Run the YAML test
+        if: ${{ !cancelled() }}
+        working-directory: shiplight-tests
+        env:
+          CODE: ${{ matrix.code }}
+          SYMPTOM: ${{ matrix.yaml_symptom }}
+          TESTS: ${{ matrix.yaml || matrix.test }}
+        run: |
+          read -ra names <<< "$TESTS"
+          status=0
+          npm test -- "${names[@]}" > yaml.log 2>&1 || status=$?
+          sed -i 's/\x1b\[[0-9;]*m//g' yaml.log
+          cat yaml.log
+          if [ "$CODE" = working ]; then
+            grep -E '^ +10 passed' yaml.log
+            exit "$status"
+          fi
+          test "$status" -ne 0
+          grep -E '^ +1 failed' yaml.log
+          grep -E 'Error:|Locator:|Received|^ +\+ ' yaml.log | grep -F -- "$SYMPTOM"
+
+      - name: Keep the reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.test }}-${{ matrix.code }}${{ matrix.fault && format('-{0}', matrix.fault) }}
+          path: |
+            original.log
+            packages/app/test-results/
+            shiplight-tests/yaml.log
+            shiplight-tests/shiplight-report/
+            shiplight-tests/test-results/
+          if-no-files-found: ignore
+          retention-days: 14

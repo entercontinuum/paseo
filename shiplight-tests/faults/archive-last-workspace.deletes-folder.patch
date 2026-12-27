@@ -1,0 +1,18 @@
+diff --git a/packages/server/src/server/workspace-archive-service.ts b/packages/server/src/server/workspace-archive-service.ts
+--- a/packages/server/src/server/workspace-archive-service.ts
++++ b/packages/server/src/server/workspace-archive-service.ts
+@@ -1,3 +1,4 @@
++import { rm } from "node:fs/promises";
+ import type { Logger } from "pino";
+ import type { ForgeService } from "../services/forge-service.js";
+ import type { TerminalManager } from "../terminal/terminal-manager.js";
+@@ -298,6 +299,9 @@
+     ...input.context,
+     ...(head ? { head } : {}),
+   });
++  if (existingWorkspace.kind !== "worktree") {
++    await rm(existingWorkspace.cwd, { recursive: true, force: true });
++  }
+ 
+   return existingWorkspace;
+ }

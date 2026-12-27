@@ -1,0 +1,11 @@
+name: Follow a relative link in a Markdown preview
+goal: A relative link opens from the document's own folder
+steps:
+  - template: open-agent
+    with: { agent: Files agent }
+  - click: Open Explorer sidebar
+  - click: Files
+  - click: docs
+  - click: guide.md
+  - click: Details
+  - check visible: Nested details

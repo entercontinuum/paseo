@@ -1,0 +1,9 @@
+name: Explain an empty commit history
+goal: A branch with no commits of its own says so
+steps:
+  - open: /
+  - click: Changed files
+  - click: Open Explorer sidebar
+  - click: Changes
+  - click: Commits
+  - check visible: No commits ahead of main yet

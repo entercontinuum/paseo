@@ -1,0 +1,12 @@
+name: Close the branch picker with Escape
+goal: Escape closes the picker without choosing a branch
+steps:
+  - open: /new
+  - click: Workspace project
+  - click: demo-app
+  - click: Workspace isolation
+  - click: New worktree
+  - click: Starting ref
+  - check visible: Pull requests
+  - press: Escape
+  - check gone: Pull requests

@@ -14,6 +14,8 @@ const replies = [
   [/show the table/, () => '| Step | Result |\n|---|---|\n| Build | passed&#10;in 2 minutes |\n| Deploy | skipped |'],
   [/link the notes/, (cwd) => `[Release notes](<${cwd}/release notes.md>)`],
   [/show the equation/, () => 'Total cost:\n\n$$\ntotal\n=\nprice + tax\n$$'],
+  [/name the summary/, () => '결과는 docs/요약.md에 있습니다.'],
+  [/look for scope-needle/, () => 'Found scope-needle in one file.\n\nThe second scope-needle is here.'],
   [/list the files/, () => 'README.md is the only file.'],
 ];
 const replyTo = (text, cwd) => (replies.find(([pattern]) => pattern.test(text))?.[1] ?? (() => 'Hello from the scripted agent.'))(cwd);

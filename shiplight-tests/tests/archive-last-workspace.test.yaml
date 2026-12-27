@@ -1,0 +1,26 @@
+name: Archive the only workspace in a project
+goal: The project and its files stay, and a new workspace can be made in it
+steps:
+  - open: /
+  - click: Only workspace
+  - check: The workspace has no changes to commit
+  - right click: Only workspace
+  - click: Archive
+  - check gone: Only workspace
+  - check visible: last-app
+  - check: The empty project offers a new workspace
+  - check: The sidebar still has its own New workspace button
+  - reload
+  - check visible: last-app
+  - check: The empty project offers a new workspace
+  - check gone: Only workspace
+  - click: New workspace in last-app
+  - fill: { Message agent...: Please say hello }
+  - click: Select model (Select model)
+  - click: Scripted
+  - click: Default
+  - click: Create
+  - check visible: Hello from the scripted agent.
+  - click: Open Explorer sidebar
+  - click: Files
+  - check: The project still has its file

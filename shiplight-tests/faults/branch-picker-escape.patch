@@ -1,0 +1,19 @@
+diff --git a/packages/app/src/components/ui/combobox.tsx b/packages/app/src/components/ui/combobox.tsx
+--- a/packages/app/src/components/ui/combobox.tsx
++++ b/packages/app/src/components/ui/combobox.tsx
+@@ -1116,7 +1116,6 @@
+   }
+   if (key === "Escape") {
+     event?.preventDefault();
+-    input.handleClose();
+     return true;
+   }
+   return false;
+@@ -1964,6 +1963,7 @@
+   }, [hasChildren, keyboard]);
+   const handleOverlayKeyDown = useCallback(
+     (event: KeyboardInputEvent) => {
++      if (event.key === "Escape") return true;
+       if (keyboard) {
+         // The children get first refusal on Escape, so a search can clear before the picker closes.
+         if (event.key === "Escape" && !keyboard.onKeyDown(event)) {

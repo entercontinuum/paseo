@@ -1,0 +1,6 @@
+steps:
+  - check visible: setup.md
+    locator: "getByTestId('file-explorer-tree-scroll').getByText('setup.md', { exact: true })"
+  - check: No file tab opened for the folder
+    js: "await expect(page.getByTestId('workspace-tab-file_docs/guides')).toHaveCount(0)"
+    model_fallback: false

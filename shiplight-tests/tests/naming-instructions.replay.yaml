@@ -1,0 +1,14 @@
+steps:
+  - check: The chosen model is still set
+    js: |
+      const settings = page.getByTestId('metadata-generation-settings');
+      await expect(settings.getByRole('button', { name: 'Select model (default)', exact: true })).toBeVisible();
+    model_fallback: false
+  - check: Save is unavailable until something changes
+    js: "await expect(page.getByTestId('metadata-generation-instructions-save')).toBeDisabled()"
+    model_fallback: false
+  - check: The instructions window is closed
+    js: "await expect(page.getByTestId('metadata-generation-instructions-sheet')).toHaveCount(0)"
+    model_fallback: false
+  - do: Narrow the window to a phone
+    js: "await page.setViewportSize({ width: 390, height: 844 })"

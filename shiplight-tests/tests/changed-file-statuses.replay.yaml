@@ -1,0 +1,7 @@
+steps:
+  - check visible: Modified
+    locator: "getByTestId('changes-file-tree').getByTestId(/^diff-tree-file-\\d+$/).filter({ hasText: 'edited.txt' }).getByRole('img', { name: 'Modified', exact: true })"
+  - check visible: Deleted
+    locator: "getByTestId('changes-file-tree').getByTestId(/^diff-tree-file-\\d+$/).filter({ hasText: 'removed.txt' }).getByRole('img', { name: 'Deleted', exact: true })"
+  - check visible: New
+    locator: "getByTestId('changes-file-tree').getByTestId(/^diff-tree-file-\\d+$/).filter({ hasText: 'added.txt' }).getByRole('img', { name: 'New', exact: true })"
