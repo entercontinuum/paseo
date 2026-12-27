@@ -1,0 +1,28 @@
+name: Remove one custom model
+goal: Removing a custom model leaves the others in place, on a desktop and on a phone
+steps:
+  - save: { long_name: custom-model-with-a-long-name-custom-model-with-a-long-name-custom-model-with-a-long-name-custom-model-with-a-long-name-custom-model-with-a-long-name-custom-model-with-a-long-name- }
+  - open: /settings
+  - click: Providers
+  - click: Spare provider details
+  - click: Add model
+  - fill: { e.g. openai/gpt-5: custom-short }
+  - click: Add
+  - check: The short model can be removed
+  - click: Add model
+  - fill: { e.g. openai/gpt-5: $long_name }
+  - click: Add
+  - check: The long model can be removed
+  - click: Remove $long_name
+  - check: The long model is gone
+  - check: The short model can be removed
+  - click: Add model
+  - fill: { e.g. openai/gpt-5: $long_name }
+  - click: Add
+  - do: Narrow the window to a phone
+  - check: The long model can be removed
+  - click: Remove $long_name
+  - check: The long model is gone
+  - check: The short model can be removed
+  - click: Remove custom-short
+  - check: The short model is gone

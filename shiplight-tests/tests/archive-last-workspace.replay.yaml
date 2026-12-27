@@ -1,0 +1,17 @@
+steps:
+  - check visible: last-app
+    locator: "locator('[data-testid^=\"sidebar-project-row-\"]').filter({ hasText: 'last-app' })"
+  - check: The empty project offers a new workspace
+    js: "await expect(page.locator('[data-testid^=\"sidebar-project-new-workspace-row-\"][data-testid$=\"/last-app\"]')).toContainText('New workspace')"
+    model_fallback: false
+  - check: The sidebar still has its own New workspace button
+    js: "await expect(page.getByTestId('sidebar-global-new-workspace')).toBeVisible()"
+    model_fallback: false
+  - click: New workspace in last-app
+    locator: "locator('[data-testid^=\"sidebar-project-new-workspace-row-\"][data-testid$=\"/last-app\"]')"
+  - check: The project still has its file
+    js: "await expect(page.getByTestId('file-explorer-tree-scroll').getByText('README.md', { exact: true })).toBeVisible()"
+    model_fallback: false
+  - check: The workspace has no changes to commit
+    js: "await expect(page.getByTestId('changes-primary-cta')).toHaveCount(0)"
+    model_fallback: false

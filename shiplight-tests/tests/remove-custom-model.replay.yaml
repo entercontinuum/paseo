@@ -1,0 +1,23 @@
+steps:
+  - check: The short model can be removed
+    js: |
+      await page.getByText('Custom models', { exact: true }).evaluate((heading) => heading.scrollIntoView({ block: 'start' }));
+      await expect(page.getByRole('button', { name: 'Remove custom-short', exact: true })).toHaveCount(1);
+      await expect(page.getByRole('button', { name: 'Remove custom-short', exact: true })).toBeInViewport({ ratio: 1 });
+    model_fallback: false
+  - check: The long model can be removed
+    js: |
+      await page.getByText('Custom models', { exact: true }).evaluate((heading) => heading.scrollIntoView({ block: 'start' }));
+      await expect(page.getByRole('button', { name: `Remove ${'custom-model-with-a-long-name-'.repeat(6)}`, exact: true })).toHaveCount(1);
+      await expect(page.getByRole('button', { name: `Remove ${'custom-model-with-a-long-name-'.repeat(6)}`, exact: true })).toBeInViewport({ ratio: 1 });
+    model_fallback: false
+  - check: The long model is gone
+    js: |
+      await expect(page.getByRole('button', { name: `Remove ${'custom-model-with-a-long-name-'.repeat(6)}`, exact: true })).toHaveCount(0);
+    model_fallback: false
+  - check: The short model is gone
+    js: |
+      await expect(page.getByRole('button', { name: 'Remove custom-short', exact: true })).toHaveCount(0);
+    model_fallback: false
+  - do: Narrow the window to a phone
+    js: "await page.setViewportSize({ width: 390, height: 1000 })"

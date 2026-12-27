@@ -1,0 +1,24 @@
+name: Save and clear naming instructions
+goal: Host-wide instructions survive a reload, work on a phone and leave the chosen model alone
+steps:
+  - open: /settings
+  - click: Workspaces
+  - check: The chosen model is still set
+  - click: Instructions
+  - check: Save is unavailable until something changes
+  - fill: { Instructions: Write in Simplified Chinese. }
+  - click: Save
+  - check: The instructions window is closed
+  - reload
+  - check visible: Write in Simplified Chinese.
+  - check: The chosen model is still set
+  - do: Narrow the window to a phone
+  - click: Instructions, Write in Simplified Chinese.
+  - check: { Instructions: Write in Simplified Chinese. }
+  - clear: Instructions
+  - click: Save
+  - check: The instructions window is closed
+  - check gone: Write in Simplified Chinese.
+  - reload
+  - check: The chosen model is still set
+  - check gone: Write in Simplified Chinese.

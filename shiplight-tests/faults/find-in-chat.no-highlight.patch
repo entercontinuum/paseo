@@ -1,0 +1,21 @@
+diff --git a/packages/app/src/agent-stream/chat-find/viewport.web.ts b/packages/app/src/agent-stream/chat-find/viewport.web.ts
+--- a/packages/app/src/agent-stream/chat-find/viewport.web.ts
++++ b/packages/app/src/agent-stream/chat-find/viewport.web.ts
+@@ -86,7 +86,7 @@
+             targetTop() {
+               const selected = row ? findRenderedMatches(row, query)[indexInRow] : undefined;
+               if (!selected) return null;
+-              CSS.highlights.set(highlightName, new Highlight(selected));
++              CSS.highlights.set(highlightName, new Highlight());
+               const widget = getRoot()?.querySelector<HTMLElement>(
+                 '[data-chat-find-widget="true"]',
+               );
+@@ -94,7 +94,7 @@
+               return selected.getBoundingClientRect().top - clearance;
+             },
+           });
+-          CSS.highlights.set(highlightName, new Highlight(range));
++          CSS.highlights.set(highlightName, new Highlight());
+           resolve({ occurrence: index, count: ranges.length });
+         };
+         signal.addEventListener("abort", cancelled, { once: true });

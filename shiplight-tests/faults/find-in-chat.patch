@@ -1,0 +1,12 @@
+diff --git a/packages/app/src/agent-stream/chat-find/model.ts b/packages/app/src/agent-stream/chat-find/model.ts
+--- a/packages/app/src/agent-stream/chat-find/model.ts
++++ b/packages/app/src/agent-stream/chat-find/model.ts
+@@ -229,7 +229,7 @@
+     this.publish({ phase: "loading", failure: null });
+     let remaining = this.locations.length;
+     while (remaining-- > 0 && this.locations.length) {
+-      index = (index + this.locations.length) % this.locations.length;
++      index = Math.min(Math.max(index, 0), this.locations.length - 1);
+       const location = this.locations[index]!;
+       const cached = this.resolved.get(location);
+       const stillLoaded =

@@ -16,7 +16,9 @@ const home = path.join(root, 'home');
 const paseoHome = path.join(root, 'paseo-home');
 const project = path.join(root, 'demo-app');
 const emptyProject = path.join(root, 'quiet-app');
-for (const dir of [home, paseoHome, project, emptyProject]) mkdirSync(dir, { recursive: true });
+const lastProject = path.join(root, 'last-app');
+const changedProject = path.join(root, 'changed-app');
+for (const dir of [home, paseoHome, project, emptyProject, lastProject, changedProject]) mkdirSync(dir, { recursive: true });
 
 const inherited = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('PASEO_')));
 const env = {
@@ -34,20 +36,43 @@ const env = {
 writeFileSync(path.join(paseoHome, 'config.json'), JSON.stringify({
   version: 1,
   agents: {
+    metadataGeneration: { providers: [{ provider: 'scripted', model: 'default' }] },
     providers: {
       ...Object.fromEntries(['claude', 'codex', 'copilot', 'opencode', 'pi', 'omp'].map((name) => [name, { enabled: false }])),
       scripted: { extends: 'acp', label: 'Scripted', command: [process.execPath, path.join(here, 'scripted-agent.mjs')] },
+      spare: { extends: 'acp', label: 'Spare', command: [process.execPath, path.join(here, 'scripted-agent.mjs')] },
     },
   },
 }, null, 2));
 
 const git = (cwd, ...args) => execFileSync('git', args, { cwd, env, stdio: 'ignore' });
-for (const [folder, files] of [[project, { 'README.md': '# Demo app\n', 'release notes.md': '# What changed\n' }], [emptyProject, { 'README.md': '# Quiet app\n' }]]) {
-  for (const [name, text] of Object.entries(files)) writeFileSync(path.join(folder, name), text);
+const projects = [
+  [project, {
+    'README.md': '# Demo app\n',
+    'release notes.md': '# What changed\n',
+    'LINKS.md': '[Dot](./docs/guides)\n\n[Bare](docs/guides)\n\n[Guide](docs/guides/setup.md)\n',
+    'docs/guide.md': '# Guide\n\n[Details](guide/details.md)\n',
+    'docs/guide/details.md': '# Nested details\n',
+    'docs/guides/setup.md': '# Setup guide\n',
+    'docs/요약.md': '# 작업 요약\n',
+  }],
+  [emptyProject, { 'README.md': '# Quiet app\n' }],
+  [lastProject, { 'README.md': '# Last app\n' }],
+  [changedProject, { 'edited.txt': 'before\n', 'removed.txt': 'old\n' }],
+];
+for (const [folder, files] of projects) {
+  for (const [name, text] of Object.entries(files)) {
+    mkdirSync(path.dirname(path.join(folder, name)), { recursive: true });
+    writeFileSync(path.join(folder, name), text);
+  }
   git(folder, 'init', '-q', '-b', 'main');
   git(folder, 'add', '.');
   git(folder, '-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '-qm', 'First commit');
 }
+git(changedProject, 'checkout', '-q', '-b', 'feature');
+writeFileSync(path.join(changedProject, 'edited.txt'), 'after\n');
+rmSync(path.join(changedProject, 'removed.txt'));
+writeFileSync(path.join(changedProject, 'added.txt'), 'new\n');
 
 const packageDir = (name) => path.join(packages, ...name.split('/'));
 const cliBin = path.join(packageDir('@getpaseo/cli'), Object.values(require(path.join(packageDir('@getpaseo/cli'), 'package.json')).bin)[0]);
@@ -81,9 +106,11 @@ async function untilConnected(timeoutMs) {
 try {
   await untilConnected(60_000);
   const runAgent = (title, prompt, ...options) => paseo('run', '--provider', 'scripted', '--title', title, '--no-wait', '--host', listen, ...options, prompt);
-  const { workspaceId } = JSON.parse(paseo('workspace', 'create', '--isolation', 'local', '--path', emptyProject, '--title', 'Quiet', '--json', '--host', listen));
-  paseo('workspace', 'archive', workspaceId, '--host', listen);
-  for (const [title, prompt] of [['Score agent', 'share the score'], ['Table agent', 'show the table'], ['Link agent', 'link the notes'], ['Equation agent', 'show the equation']]) runAgent(title, prompt);
+  const openWorkspace = (folder, title) => JSON.parse(paseo('workspace', 'create', '--isolation', 'local', '--path', folder, '--title', title, '--json', '--host', listen)).workspaceId;
+  paseo('workspace', 'archive', openWorkspace(emptyProject, 'Quiet workspace'), '--host', listen);
+  openWorkspace(lastProject, 'Only workspace');
+  openWorkspace(changedProject, 'Changed files');
+  for (const [title, prompt] of [['Score agent', 'share the score'], ['Table agent', 'show the table'], ['Link agent', 'link the notes'], ['Equation agent', 'show the equation'], ['Korean agent', 'name the summary'], ['Find agent', 'look for scope-needle']]) runAgent(title, prompt);
   for (const title of ['Queue agent', 'Stop agent run']) runAgent(title, 'hold the turn');
   for (const title of ['Answer agent', 'Files agent']) runAgent(title, 'say hello');
   runAgent('Archive agent', 'say hello', '--new-workspace', 'worktree', '--new-branch', 'finished-work', '--base', 'refs/heads/main');

@@ -1,0 +1,33 @@
+steps:
+  - check: The match in the question is highlighted
+    js: |
+      const highlighted = () => page.evaluate(() => {
+        const entries = [...CSS.highlights.entries()].filter(([name]) => name.startsWith('paseo-chat-find-'));
+        const ranges = entries.flatMap(([, highlight]) => [...highlight]);
+        const element = ranges[0]?.startContainer.parentElement;
+        const box = ranges[0]?.getBoundingClientRect();
+        const chat = element?.closest('[data-testid="agent-chat-scroll"]')?.getBoundingClientRect();
+        return {
+          text: ranges.map((range) => range.toString()),
+          message: element?.closest('[data-testid="user-message"], [data-testid="assistant-message"]')?.dataset.testid,
+          onScreen: Boolean(box && chat && box.height > 0 && box.bottom > chat.top && box.top < chat.bottom),
+        };
+      });
+      await expect.poll(highlighted).toEqual({ text: ['scope-needle'], message: 'user-message', onScreen: true });
+    model_fallback: false
+  - check: A match in the answer is highlighted
+    js: |
+      const highlighted = () => page.evaluate(() => {
+        const entries = [...CSS.highlights.entries()].filter(([name]) => name.startsWith('paseo-chat-find-'));
+        const ranges = entries.flatMap(([, highlight]) => [...highlight]);
+        const element = ranges[0]?.startContainer.parentElement;
+        const box = ranges[0]?.getBoundingClientRect();
+        const chat = element?.closest('[data-testid="agent-chat-scroll"]')?.getBoundingClientRect();
+        return {
+          text: ranges.map((range) => range.toString()),
+          message: element?.closest('[data-testid="user-message"], [data-testid="assistant-message"]')?.dataset.testid,
+          onScreen: Boolean(box && chat && box.height > 0 && box.bottom > chat.top && box.top < chat.bottom),
+        };
+      });
+      await expect.poll(highlighted).toEqual({ text: ['scope-needle'], message: 'assistant-message', onScreen: true });
+    model_fallback: false

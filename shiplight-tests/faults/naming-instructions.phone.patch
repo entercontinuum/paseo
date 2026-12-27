@@ -1,0 +1,28 @@
+diff --git a/packages/app/src/screens/settings/metadata-generation-page.tsx b/packages/app/src/screens/settings/metadata-generation-page.tsx
+--- a/packages/app/src/screens/settings/metadata-generation-page.tsx
++++ b/packages/app/src/screens/settings/metadata-generation-page.tsx
+@@ -17,6 +17,7 @@
+ import { FormTextInput } from "@/components/ui/form-field";
+ import { LoadingSpinner } from "@/components/ui/loading-spinner";
+ import { SegmentedControl } from "@/components/ui/segmented-control";
++import { useIsCompactFormFactor } from "@/constants/layout";
+ import { useDaemonConfig } from "@/hooks/use-daemon-config";
+ import { useProvidersSnapshot } from "@/hooks/use-providers-snapshot";
+ import { buildSelectableProviderSelectorProviders } from "@/provider-selection/provider-selection";
+@@ -319,6 +320,7 @@
+ 
+ export function MetadataGenerationPage({ serverId }: { serverId: string }) {
+   const { t } = useTranslation();
++  const isPhone = useIsCompactFormFactor();
+   const isConnected = useHostRuntimeIsConnected(serverId);
+   const { config, isLoading: isConfigLoading, patchConfig } = useDaemonConfig(serverId);
+   // COMPAT(metadataGenerationInstructions): added in v0.18.0, remove gate after 2027-06-01.
+@@ -352,7 +354,7 @@
+           isOffline={isOffline}
+           patchConfig={patchConfig}
+         />
+-        {supportsInstructions ? (
++        {supportsInstructions && !isPhone ? (
+           <MetadataInstructionsRow
+             key={serverId}
+             savedInstructions={config.metadataGeneration.instructions ?? ""}

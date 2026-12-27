@@ -1,0 +1,12 @@
+diff --git a/packages/app/src/provider-settings/internal/provider-models.tsx b/packages/app/src/provider-settings/internal/provider-models.tsx
+--- a/packages/app/src/provider-settings/internal/provider-models.tsx
++++ b/packages/app/src/provider-settings/internal/provider-models.tsx
+@@ -136,7 +136,7 @@
+       void patchConfig({
+         providers: {
+           [provider]: {
+-            additionalModels: additionalModels.filter((model) => model.id !== modelId),
++            additionalModels: [],
+           },
+         },
+       }).finally(() => {

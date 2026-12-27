@@ -1,0 +1,10 @@
+diff --git a/packages/app/src/git/file-header-presentation.ts b/packages/app/src/git/file-header-presentation.ts
+--- a/packages/app/src/git/file-header-presentation.ts
++++ b/packages/app/src/git/file-header-presentation.ts
+@@ -42,6 +42,5 @@
+   isDeleted: boolean;
+ }): "added" | "deleted" | "modified" {
+   if (file.isNew) return "added";
+-  if (file.isDeleted) return "deleted";
+   return "modified";
+ }

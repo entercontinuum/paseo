@@ -1,0 +1,12 @@
+diff --git a/packages/app/src/screens/settings/metadata-generation-page.tsx b/packages/app/src/screens/settings/metadata-generation-page.tsx
+--- a/packages/app/src/screens/settings/metadata-generation-page.tsx
++++ b/packages/app/src/screens/settings/metadata-generation-page.tsx
+@@ -73,7 +73,7 @@
+     setError(null);
+     try {
+       const updated = await patchConfig({
+-        metadataGeneration: { instructions: normalizedDraft },
++        metadataGeneration: { instructions: normalizedDraft || undefined },
+       });
+       if (!updated) {
+         throw new Error(t("workspace.terminal.hostDisconnected"));

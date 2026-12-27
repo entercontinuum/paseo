@@ -1,0 +1,13 @@
+diff --git a/packages/app/src/components/sidebar/workspaces/internal/projection.ts b/packages/app/src/components/sidebar/workspaces/internal/projection.ts
+--- a/packages/app/src/components/sidebar/workspaces/internal/projection.ts
++++ b/packages/app/src/components/sidebar/workspaces/internal/projection.ts
+@@ -1089,7 +1089,8 @@
+   }
+ 
+   // Draggable sibling project sections.
+-  const projectSections: SidebarSection[] = unpinnedProjects.map((project) => {
++  const withWorkspaces = unpinnedProjects.filter((project) => project.workspaces.length > 0);
++  const projectSections: SidebarSection[] = withWorkspaces.map((project) => {
+     const projectKey = `project:${project.viewKey}`;
+     const collapsed = input.collapsedProjectKeys.has(project.viewKey);
+     const projectExpanded = input.expanded.has(project.viewKey);

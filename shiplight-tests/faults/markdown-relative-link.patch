@@ -1,0 +1,12 @@
+diff --git a/packages/app/src/assistant-file-links/parse.ts b/packages/app/src/assistant-file-links/parse.ts
+--- a/packages/app/src/assistant-file-links/parse.ts
++++ b/packages/app/src/assistant-file-links/parse.ts
+@@ -717,7 +717,7 @@
+ 
+ function resolveDocumentRelativePath(relativePath: string, baseDirectory: string): string {
+   const prefix = baseDirectory.startsWith("/") ? "/" : "";
+-  const segments = baseDirectory.split("/").filter(Boolean);
++  const segments: string[] = [];
+   for (const segment of relativePath.split("/")) {
+     const last = segments.at(-1) ?? "";
+     if (!segment || segment === ".") continue;

@@ -1,0 +1,17 @@
+diff --git a/packages/app/src/components/left-sidebar.tsx b/packages/app/src/components/left-sidebar.tsx
+--- a/packages/app/src/components/left-sidebar.tsx
++++ b/packages/app/src/components/left-sidebar.tsx
+@@ -683,13 +683,6 @@
+         label={searchLabel}
+         icon={builtinSidebarNavIcon("search")}
+         shortcutKeys={searchKeys}
+-      />
+-      <TopBarIconButton
+-        onPress={handleNewWorkspace}
+-        testID="sidebar-global-new-workspace"
+-        label={newWorkspaceLabel}
+-        icon={builtinSidebarNavIcon("new-workspace")}
+-        shortcutKeys={newWorkspaceKeys}
+       />
+     </>
+   );

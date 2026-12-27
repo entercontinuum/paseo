@@ -1,0 +1,12 @@
+diff --git a/packages/app/src/git/commits-section/commits-section.tsx b/packages/app/src/git/commits-section/commits-section.tsx
+--- a/packages/app/src/git/commits-section/commits-section.tsx
++++ b/packages/app/src/git/commits-section/commits-section.tsx
+@@ -56,7 +56,7 @@
+   if (query.status !== "loaded") {
+     return <CommitsSectionSkeleton />;
+   }
+-  const workspaceCommits = query.data.commits.filter((commit) => !commit.isOnBase);
++  const workspaceCommits = query.data.commits;
+   const baseRef = normalizeBranchOptionName(query.data.baseRef) ?? t("workspace.git.diff.base");
+   if (workspaceCommits.length === 0) {
+     return (

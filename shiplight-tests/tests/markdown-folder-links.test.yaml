@@ -1,0 +1,20 @@
+name: Follow folder links in a Markdown preview
+goal: File links open the file, and folder links show the folder in Files
+steps:
+  - template: open-agent
+    with: { agent: Files agent }
+  - click: Open Explorer sidebar
+  - click: Files
+  - click: LINKS.md
+  - click: Guide
+  - check visible: Setup guide
+  - click: LINKS.md
+  - click: Dot
+  - check visible: setup.md
+  - check gone: Requested path is not a file
+  - check: No file tab opened for the folder
+  - click: LINKS.md
+  - click: Bare
+  - check visible: setup.md
+  - check gone: Requested path is not a file
+  - check: No file tab opened for the folder

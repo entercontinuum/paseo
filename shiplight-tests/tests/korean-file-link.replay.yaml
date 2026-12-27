@@ -1,0 +1,4 @@
+steps:
+  - check: The file has its own tab
+    js: "await expect(page.getByTestId('workspace-tab-file_docs/요약.md').first()).toBeVisible()"
+    model_fallback: false

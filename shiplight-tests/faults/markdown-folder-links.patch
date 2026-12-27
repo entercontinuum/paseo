@@ -1,0 +1,12 @@
+diff --git a/packages/app/src/assistant-file-links/path-open.ts b/packages/app/src/assistant-file-links/path-open.ts
+--- a/packages/app/src/assistant-file-links/path-open.ts
++++ b/packages/app/src/assistant-file-links/path-open.ts
+@@ -127,7 +127,7 @@
+       });
+       if (!destination || ownGeneration !== generation) return;
+       if (destination.kind === "directory") {
+-        input.openDirectory(destination.path);
++        input.openFile({ path: destination.path }, disposition);
+       } else if (destination.kind === "outsideDirectory") {
+         input.openOutsideDirectory(destination.path);
+       } else {

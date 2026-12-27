@@ -1,0 +1,23 @@
+name: Find text across a chat
+goal: Find counts matches in every message, steps through them in a loop and highlights the current one
+steps:
+  - template: open-agent
+    with: { agent: Find agent }
+  - press: ControlOrMeta+f
+  - fill: { Find in pane: scope-needle }
+  - check visible: 1 of 3
+  - check: The match in the question is highlighted
+  - press: Enter
+  - check visible: 2 of 3
+  - check: A match in the answer is highlighted
+  - press: Enter
+  - check visible: 3 of 3
+  - check: A match in the answer is highlighted
+  - press: Enter
+  - check visible: 1 of 3
+  - check: The match in the question is highlighted
+  - press: Shift+Enter
+  - check visible: 3 of 3
+  - check: A match in the answer is highlighted
+  - press: Escape
+  - check gone: 3 of 3

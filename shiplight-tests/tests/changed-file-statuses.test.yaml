@@ -1,0 +1,10 @@
+name: Show what happened to each changed file
+goal: The Changes list marks modified, deleted and new files
+steps:
+  - open: /
+  - click: Changed files
+  - click: Open Explorer sidebar
+  - click: Changes
+  - check visible: Modified
+  - check visible: Deleted
+  - check visible: New
