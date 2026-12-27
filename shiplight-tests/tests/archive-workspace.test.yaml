@@ -1,0 +1,11 @@
+name: Archive and restore a workspace
+goal: An archived workspace leaves the sidebar, and restoring it brings it back
+steps:
+  - open: /
+  - right click: finished-work, Ready to review
+  - click: Archive
+  - check gone: finished-work
+  - click: Archived
+  - click: Unarchive finished-work
+  - open: /
+  - check visible: finished-work

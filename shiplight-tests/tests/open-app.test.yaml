@@ -1,0 +1,6 @@
+name: Open the app
+goal: Paseo opens connected to its host, with its project ready for a new workspace
+steps:
+  - open: /
+  - click: Project directory
+  - check visible: New worktree

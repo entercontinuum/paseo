@@ -1,0 +1,4 @@
+steps:
+  - check: The Dark theme is selected
+    js: "await expect(page.getByRole('radio', { name: 'Dark', exact: true })).toBeChecked()"
+    model_fallback: false
