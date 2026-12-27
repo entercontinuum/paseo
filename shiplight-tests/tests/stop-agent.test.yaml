@@ -1,0 +1,7 @@
+name: Stop an agent
+goal: Stopping a running agent ends its turn
+steps:
+  - template: open-agent
+    with: { agent: Stop agent run }
+  - click: Stop agent
+  - check gone: Stop agent

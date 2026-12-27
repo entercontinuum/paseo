@@ -1,0 +1,9 @@
+name: Open a file
+goal: The file explorer opens a project file and shows its content
+steps:
+  - template: open-agent
+    with: { agent: Files agent }
+  - click: Open Explorer sidebar
+  - click: Files
+  - click: README.md
+  - check visible: Demo app

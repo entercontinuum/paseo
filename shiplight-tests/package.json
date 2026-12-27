@@ -1,0 +1,13 @@
+{
+  "name": "paseo-shiplight-tests",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.16.0" },
+  "scripts": {
+    "test": "shiplight test --offline"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.60.0",
+    "shiplight": "0.2.5"
+  }
+}

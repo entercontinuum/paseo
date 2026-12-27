@@ -1,0 +1,8 @@
+name: Ask an agent again
+goal: A follow-up message to an idle agent gets its answer
+steps:
+  - template: open-agent
+    with: { agent: Answer agent }
+  - fill: { Message agent...: Now list the files }
+  - press: { Message agent...: Enter }
+  - check visible: README.md is the only file.

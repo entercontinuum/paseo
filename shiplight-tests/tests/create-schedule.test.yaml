@@ -1,0 +1,15 @@
+name: Create a schedule
+goal: A new schedule is saved and still listed after a reload
+steps:
+  - open: /schedules
+  - click: New schedule
+  - fill: { Schedule name: Nightly check, Prompt: Check the project }
+  - click: Project (Select project)
+  - click: demo-app
+  - click: Select model (Select model)
+  - click: Scripted
+  - click: Default
+  - click: Create schedule
+  - check gone: Create schedule
+  - reload
+  - check visible: Nightly check

@@ -1,0 +1,6 @@
+params: [agent]
+steps:
+  - open: /
+  - click: Search
+  - fill: { Search workspaces and actions...: $agent }
+  - click: $agent

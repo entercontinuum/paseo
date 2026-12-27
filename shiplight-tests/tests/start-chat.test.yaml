@@ -1,0 +1,10 @@
+name: Start a chat
+goal: A first message creates a workspace, and the agent answers in it
+steps:
+  - open: /
+  - fill: { Message agent...: Please list the files }
+  - click: Select model (Select model)
+  - click: Scripted
+  - click: Default
+  - click: Create
+  - check visible: README.md is the only file.

@@ -1,0 +1,67 @@
+name: Shiplight
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: shiplight-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  ONNXRUNTIME_NODE_INSTALL: skip
+  NPM_CONFIG_AUDIT: "false"
+  NPM_CONFIG_FUND: "false"
+  DO_NOT_TRACK: "1"
+
+jobs:
+  browser-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            shiplight-tests/package-lock.json
+
+      - name: Install Paseo's dependencies
+        run: node scripts/npm-retry.mjs ci
+
+      - name: Build Paseo
+        run: npm run build:server
+
+      - name: Build Paseo's web UI
+        run: npm run build:daemon-web-ui
+
+      - name: Install the tests
+        working-directory: shiplight-tests
+        run: npm ci
+
+      - name: Install Chromium
+        working-directory: shiplight-tests
+        run: npx playwright install --with-deps chromium
+
+      - name: Run the tests
+        working-directory: shiplight-tests
+        run: npm test
+
+      - name: Keep the report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: shiplight-report
+          path: |
+            shiplight-tests/shiplight-report/
+            shiplight-tests/test-results/
+          if-no-files-found: ignore
+          retention-days: 14

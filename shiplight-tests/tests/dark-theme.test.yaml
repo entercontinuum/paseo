@@ -1,0 +1,7 @@
+name: Keep the chosen theme
+goal: A theme chosen in settings is still chosen after a reload
+steps:
+  - open: /settings/appearance
+  - click: Dark
+  - reload
+  - check: The Dark theme is selected

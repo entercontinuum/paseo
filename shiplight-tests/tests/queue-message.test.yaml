@@ -1,0 +1,9 @@
+name: Queue a message
+goal: A message to a busy agent waits in the queue, and can be cancelled there
+steps:
+  - template: open-agent
+    with: { agent: Queue agent }
+  - fill: { Message agent...: Then list the open bugs }
+  - press: { Message agent...: ControlOrMeta+Enter }
+  - click: Cancel queued message
+  - check gone: Then list the open bugs
