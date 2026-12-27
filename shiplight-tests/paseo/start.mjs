@@ -8,13 +8,15 @@ import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
+const packages = path.resolve(process.env.PASEO_PACKAGES ?? path.join(here, '..', '..', 'node_modules'));
 const port = Number(process.env.PASEO_TEST_PORT ?? 17900);
 const listen = `127.0.0.1:${port}`;
 const root = mkdtempSync(path.join(tmpdir(), 'paseo-shiplight-'));
 const home = path.join(root, 'home');
 const paseoHome = path.join(root, 'paseo-home');
 const project = path.join(root, 'demo-app');
-for (const dir of [home, paseoHome, project]) mkdirSync(dir, { recursive: true });
+const emptyProject = path.join(root, 'quiet-app');
+for (const dir of [home, paseoHome, project, emptyProject]) mkdirSync(dir, { recursive: true });
 
 const inherited = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('PASEO_')));
 const env = {
@@ -39,13 +41,15 @@ writeFileSync(path.join(paseoHome, 'config.json'), JSON.stringify({
   },
 }, null, 2));
 
-const git = (...args) => execFileSync('git', args, { cwd: project, env, stdio: 'ignore' });
-writeFileSync(path.join(project, 'README.md'), '# Demo app\n');
-git('init', '-q', '-b', 'main');
-git('add', '.');
-git('-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '-qm', 'First commit');
+const git = (cwd, ...args) => execFileSync('git', args, { cwd, env, stdio: 'ignore' });
+for (const [folder, files] of [[project, { 'README.md': '# Demo app\n', 'release notes.md': '# What changed\n' }], [emptyProject, { 'README.md': '# Quiet app\n' }]]) {
+  for (const [name, text] of Object.entries(files)) writeFileSync(path.join(folder, name), text);
+  git(folder, 'init', '-q', '-b', 'main');
+  git(folder, 'add', '.');
+  git(folder, '-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '-qm', 'First commit');
+}
 
-const packageDir = (name) => path.join(here, '..', '..', 'node_modules', ...name.split('/'));
+const packageDir = (name) => path.join(packages, ...name.split('/'));
 const cliBin = path.join(packageDir('@getpaseo/cli'), Object.values(require(path.join(packageDir('@getpaseo/cli'), 'package.json')).bin)[0]);
 const paseo = (...args) => execFileSync(process.execPath, [cliBin, ...args], { cwd: project, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 
@@ -77,6 +81,9 @@ async function untilConnected(timeoutMs) {
 try {
   await untilConnected(60_000);
   const runAgent = (title, prompt, ...options) => paseo('run', '--provider', 'scripted', '--title', title, '--no-wait', '--host', listen, ...options, prompt);
+  const { workspaceId } = JSON.parse(paseo('workspace', 'create', '--isolation', 'local', '--path', emptyProject, '--title', 'Quiet', '--json', '--host', listen));
+  paseo('workspace', 'archive', workspaceId, '--host', listen);
+  for (const [title, prompt] of [['Score agent', 'share the score'], ['Table agent', 'show the table'], ['Link agent', 'link the notes'], ['Equation agent', 'show the equation']]) runAgent(title, prompt);
   for (const title of ['Queue agent', 'Stop agent run']) runAgent(title, 'hold the turn');
   for (const title of ['Answer agent', 'Files agent']) runAgent(title, 'say hello');
   runAgent('Archive agent', 'say hello', '--new-workspace', 'worktree', '--new-branch', 'finished-work', '--base', 'refs/heads/main');

@@ -1,0 +1,118 @@
+name: Fixed bugs
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/fixed-bugs.yml"
+      - "shiplight-tests/**"
+  workflow_dispatch:
+
+concurrency:
+  group: fixed-bugs-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  ONNXRUNTIME_NODE_INSTALL: skip
+  NPM_CONFIG_AUDIT: "false"
+  NPM_CONFIG_FUND: "false"
+  DO_NOT_TRACK: "1"
+
+jobs:
+  bug:
+    name: ${{ matrix.test }} (${{ matrix.code }} the fix)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [schedule-isolation, link-with-spaces, numeric-math, table-line-break, multiline-equation]
+        code: [before, after]
+        include:
+          - test: schedule-isolation
+            fix: b4e5051d1b5e552a4d72de0304f6040b1670a000
+            symptom: No visible element has the label "Isolation"
+          - test: link-with-spaces
+            fix: 8183321ce3f5db1d3764e29fed774ce0e51c3999
+            symptom: No visible element has the label "What changed"
+          - test: numeric-math
+            fix: 01edf70774f2cf4f20a2a91b79c7b91ef3646357
+            symptom: "getByText('0.931', { exact: true })"
+          - test: table-line-break
+            fix: 5531acbe3750fb51bc560b0ec8b8a843c320b0b6
+            symptom: "getByRole('cell', { name: 'passed in 2 minutes', exact: true })"
+          - test: multiline-equation
+            fix: d97b51c21ba7135556c83c4f90aab81ce23bb204
+            symptom: locator('.katex-html')
+    steps:
+      - name: Get the tests
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: suite
+          persist-credentials: false
+
+      - name: Get Paseo at the fix
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: paseo
+          ref: ${{ matrix.fix }}
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Go back to the commit before the fix
+        if: ${{ matrix.code == 'before' }}
+        working-directory: paseo
+        run: git checkout --detach HEAD^
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+
+      - name: Build Paseo
+        working-directory: paseo
+        run: |
+          node scripts/npm-retry.mjs ci
+          npm run build:server
+          npm run build:daemon-web-ui
+
+      - name: Install the tests
+        working-directory: suite/shiplight-tests
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Run the test
+        working-directory: suite/shiplight-tests
+        env:
+          CODE: ${{ matrix.code }}
+          NO_COLOR: "1"
+          PASEO_PACKAGES: ${{ github.workspace }}/paseo/node_modules
+          SYMPTOM: ${{ matrix.symptom }}
+          TEST: ${{ matrix.test }}
+        run: |
+          status=0
+          npm test -- "$TEST" > run.log 2>&1 || status=$?
+          sed -i 's/\x1b\[[0-9;]*m//g' run.log
+          cat run.log
+          if [ "$CODE" = after ]; then
+            exit "$status"
+          fi
+          if [ "$status" -eq 0 ]; then
+            echo "::error::The test passed on code that still has the bug"
+            exit 1
+          fi
+          grep -F -- "$SYMPTOM" run.log
+          echo "The test caught the bug"
+
+      - name: Keep the report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.test }}-${{ matrix.code }}
+          path: |
+            suite/shiplight-tests/shiplight-report/
+            suite/shiplight-tests/test-results/
+          if-no-files-found: ignore
+          retention-days: 14

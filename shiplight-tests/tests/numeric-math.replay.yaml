@@ -1,0 +1,3 @@
+steps:
+  - check visible: "0.931"
+    locator: "locator('.katex-html').getByText('0.931', { exact: true })"

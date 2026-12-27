@@ -1,0 +1,8 @@
+name: Schedule work in a project with no open workspace
+goal: A Git project offers a separate worktree for a schedule, even before a workspace is open in it
+steps:
+  - open: /schedules
+  - click: New schedule
+  - click: Project (Select project)
+  - click: quiet-app
+  - check visible: Isolation

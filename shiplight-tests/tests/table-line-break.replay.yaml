@@ -1,0 +1,3 @@
+steps:
+  - check visible: passed in 2 minutes
+    locator: "getByRole('cell', { name: 'passed in 2 minutes', exact: true })"

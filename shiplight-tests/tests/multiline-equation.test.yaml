@@ -1,0 +1,8 @@
+name: Show an equation written over several lines
+goal: An equation with its equals sign on a separate line is one formula, not a heading
+steps:
+  - template: open-agent
+    with: { agent: Equation agent }
+  - check visible: "Total cost:"
+  - check: The equation is shown as one formula
+  - check gone: price + tax
